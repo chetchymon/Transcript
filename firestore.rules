@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (default deny catch-all)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTranscript(data) {
+      return data.keys().hasAll(['userId', 'videoId', 'videoUrl', 'title', 'content', 'createdAt'])
+        && data.keys().size() <= 8
+        && data.userId is string && data.userId.size() <= 128
+        && data.userId == request.auth.uid
+        && data.videoId is string && data.videoId.size() <= 32
+        && data.videoUrl is string && data.videoUrl.size() <= 2000
+        && data.title is string && data.title.size() <= 500
+        && data.author is string && data.author.size() <= 500
+        && data.content is string && data.content.size() <= 250000
+        && (data.get('formattedContent', '') is string && data.get('formattedContent', '').size() <= 250000)
+        && data.createdAt == request.time;
+    }
+
+    // Rules for Saved Transcripts
+    match /transcripts/{transcriptId} {
+      allow create: if isSignedIn()
+        && isValidId(transcriptId)
+        && isValidTranscript(request.resource.data);
+
+      allow get, delete: if isSignedIn()
+        && isValidId(transcriptId)
+        && resource.data.userId == request.auth.uid;
+
+      // Query boundary rule for collection queries
+      allow list: if isSignedIn()
+        && resource.data.userId == request.auth.uid;
+    }
+  }
+}

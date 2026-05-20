@@ -1,0 +1,51 @@
+{
+  "entities": {
+    "SavedTranscript": {
+      "title": "SavedTranscript",
+      "description": "A transcript of a YouTube video saved by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The Firebase Auth UID of the user who saved the transcript."
+        },
+        "videoId": {
+          "type": "string",
+          "description": "The YouTube 11-character video ID."
+        },
+        "videoUrl": {
+          "type": "string",
+          "description": "The full original URL of the YouTube video."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the YouTube video."
+        },
+        "author": {
+          "type": "string",
+          "description": "The uploader or channel name."
+        },
+        "content": {
+          "type": "string",
+          "description": "The raw transcript text."
+        },
+        "formattedContent": {
+          "type": "string",
+          "description": "The AI-formatted version of the transcript."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The server timestamp when the transcript was saved."
+        }
+      },
+      "required": ["userId", "videoId", "videoUrl", "title", "content", "createdAt"]
+    }
+  },
+  "firestore": {
+    "transcripts/{transcriptId}": {
+      "schema": "SavedTranscript",
+      "description": "Collection of saved video transcripts by user."
+    }
+  }
+}

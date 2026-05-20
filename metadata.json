@@ -1,0 +1,6 @@
+{
+  "name": "Chetchy",
+  "description": "YouTube video transcript and AI summary tool",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
